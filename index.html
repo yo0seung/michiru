@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <meta name="description" content="歩いた道が地図になっていく、別所温泉の街歩きアプリ。">
+    <title>michiru — 別所温泉を歩いて見つける</title>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="探索情報">
+        <header class="brand">
+          <a class="brand-mark" href="#" aria-label="michiru ホーム">m<span>.</span></a>
+          <div>
+            <p class="eyebrow">BESSHO ONSEN, UEDA</p>
+            <h1>歩いて、<em>満ちる。</em></h1>
+          </div>
+        </header>
+
+        <section class="intro">
+          <p>まだ知らない路地の先へ。<br>あなたの歩幅で、別所温泉を見つけよう。</p>
+        </section>
+
+        <section class="progress-card" aria-labelledby="progress-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">YOUR JOURNEY</p>
+              <h2 id="progress-title">今日の散策</h2>
+            </div>
+            <span class="progress-flower" aria-hidden="true">✳</span>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-value" id="distance">0<span>m</span></span>
+              <span class="stat-label">歩いた道</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value" id="visited-count">0<span>/4</span></span>
+              <span class="stat-label">見つけた場所</span>
+            </div>
+          </div>
+          <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
+          <p class="progress-caption" id="progress-caption">最初の一歩を記録しよう</p>
+        </section>
+
+        <section class="walk-section" aria-label="散策コントロール">
+          <button class="primary-button" id="tracking-button" type="button">
+            <span class="button-icon" aria-hidden="true">⌖</span>
+            <span id="tracking-label">散策をはじめる</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="secondary-actions">
+            <button class="text-button" id="simulate-button" type="button">
+              <span aria-hidden="true">▷</span> 散策を試してみる
+            </button>
+            <button class="icon-button" id="locate-button" type="button" aria-label="現在地を表示" title="現在地を表示">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><circle cx="12" cy="12" r="9"/></svg>
+            </button>
+          </div>
+          <p class="gps-message" id="gps-message" role="status">位置情報はまだ使っていません</p>
+        </section>
+
+        <section class="spots-section" aria-labelledby="spots-title">
+          <div class="section-heading spots-heading">
+            <div>
+              <p class="eyebrow">PLACES TO DISCOVER</p>
+              <h2 id="spots-title">この町の見どころ</h2>
+            </div>
+            <span class="spot-total">04</span>
+          </div>
+          <div class="spot-list" id="spot-list"></div>
+        </section>
+
+        <footer class="sidebar-footer">
+          <button class="reset-button" id="reset-button" type="button">記録をリセット</button>
+          <span>地図データ © OpenStreetMap contributors</span>
+        </footer>
+      </aside>
+
+      <section class="map-panel" aria-label="別所温泉の地図">
+        <div class="map-topline">
+          <div class="map-place"><span class="map-place-dot"></span> 長野県 上田市・別所温泉</div>
+          <div class="map-hint"><span class="legend-line"></span>探索した道</div>
+        </div>
+        <div id="map" role="application" aria-label="別所温泉のインタラクティブマップ"></div>
+        <div class="map-caption"><span class="caption-dot"></span><span id="map-caption">まだ道は表示されていません。歩いた道から記録します</span></div>
+        <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">道路データ © OpenStreetMap contributors</a>
+      </section>
+    </main>
+
+    <dialog class="spot-dialog" id="spot-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" id="dialog-close" type="button" aria-label="閉じる">×</button>
+      <div class="dialog-art" id="dialog-art" aria-hidden="true"></div>
+      <div class="dialog-content">
+        <p class="eyebrow" id="dialog-category"></p>
+        <h2 id="dialog-title"></h2>
+        <p class="dialog-description" id="dialog-description"></p>
+        <a class="official-link" id="official-link" href="#" target="_blank" rel="noopener noreferrer">公式情報を見る <span aria-hidden="true">↗</span></a>
+      </div>
+    </dialog>
+
+    <noscript>このアプリを利用するにはJavaScriptを有効にしてください。</noscript>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="road-network.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
