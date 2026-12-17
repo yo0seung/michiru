@@ -177,6 +177,7 @@ button { color: inherit; }
 
 .leaflet-container { font-family: "DM Sans", "Noto Serif JP", sans-serif; }
 .leaflet-container, .leaflet-pane { background: #fffefa; }
+.leaflet-tile { filter: grayscale(1) opacity(.68); }
 .leaflet-control-zoom a { color: var(--green-dark) !important; }
 .leaflet-control-attribution { font-size: 8px !important; }
 .spot-label { border: 1px solid #e3dfd2 !important; border-radius: 3px !important; background: #fffefa !important; box-shadow: 0 1px 5px #263a3217 !important; color: #405947 !important; font-family: "Noto Serif JP", serif; font-size: 10px !important; }

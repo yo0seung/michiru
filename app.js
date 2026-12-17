@@ -100,6 +100,7 @@ let markerById = new Map();
 let userMarker = null;
 let watchId = null;
 let simTimeout = null;
+let baseMapLoaded = false;
 
 const distanceEl = document.getElementById("distance");
 const visitedEl = document.getElementById("visited-count");
@@ -243,6 +244,20 @@ function setupMap() {
     return false;
   }
   map = L.map("map", { zoomControl: false, attributionControl: false, scrollWheelZoom: true }).setView(CENTER, 15);
+  const baseMap = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  });
+  baseMap.on("tileload", () => {
+    if (baseMapLoaded) return;
+    baseMapLoaded = true;
+    if (!state.lastLocation) mapCaption.textContent = "未探索の道は薄いグレー、歩いた道は色付きで表示されます";
+  });
+  baseMap.on("tileerror", () => {
+    if (baseMapLoaded) return;
+    mapCaption.textContent = "背景地図を読み込めません。インターネット接続をご確認ください";
+  });
+  baseMap.addTo(map);
   L.control.zoom({ position: "bottomright" }).addTo(map);
   exploredLayer = L.layerGroup().addTo(map);
   spots.forEach((spot) => {
@@ -539,7 +554,7 @@ async function loadRoadData() {
     trackingButton.disabled = false;
     document.getElementById("simulate-button").disabled = false;
     gpsMessage.textContent = "GPS情報は端末内だけで処理されます";
-    mapCaption.textContent = "歩いた道だけが、地図に現れます";
+    if (baseMapLoaded) mapCaption.textContent = "未探索の道は薄いグレー、歩いた道は色付きで表示されます";
     map.invalidateSize();
     refresh();
   } catch (error) {
