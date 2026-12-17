@@ -154,20 +154,40 @@ function refresh() {
     if (pin) pin.parentElement.classList.toggle("visited", state.visited.includes(id));
   });
 
-  if (exploredLayer) {
-    exploredLayer.clearLayers();
-    Object.values(state.edges).forEach((edge) => {
-      edge.ranges.forEach((range) => {
-        L.polyline(MichiruRoadNetwork.pointsForRange(edge.coords, range), {
-          color: "#55745e",
-          weight: 5,
-          opacity: 0.9,
-          lineCap: "round",
-          lineJoin: "round",
-        }).addTo(exploredLayer);
-      });
-    });
-  }
+  renderExploredArea();
+}
+
+function renderExploredArea() {
+  if (!exploredLayer) return;
+  exploredLayer.clearLayers();
+  const walkedLines = Object.values(state.edges)
+    .flatMap((edge) => edge.ranges.map((range) => MichiruRoadNetwork.pointsForRange(edge.coords, range)));
+  if (walkedLines.length === 0) return;
+
+  const metersPerPixel = 156543.03392
+    * Math.cos(map.getCenter().lat * Math.PI / 180)
+    / (2 ** map.getZoom());
+  const areaWidth = Math.max(2, 38 / metersPerPixel);
+  const pathWidth = Math.max(2.5, 8 / metersPerPixel);
+
+  L.polyline(walkedLines, {
+    color: "#b7d0bb",
+    weight: areaWidth,
+    opacity: 0.62,
+    lineCap: "round",
+    lineJoin: "round",
+    smoothFactor: 0,
+    interactive: false,
+  }).addTo(exploredLayer);
+  L.polyline(walkedLines, {
+    color: "#526e5d",
+    weight: pathWidth,
+    opacity: 0.96,
+    lineCap: "round",
+    lineJoin: "round",
+    smoothFactor: 0,
+    interactive: false,
+  }).addTo(exploredLayer);
 }
 
 function iconSvg(kind) {
@@ -260,6 +280,7 @@ function setupMap() {
   baseMap.addTo(map);
   L.control.zoom({ position: "bottomright" }).addTo(map);
   exploredLayer = L.layerGroup().addTo(map);
+  map.on("zoomend", renderExploredArea);
   spots.forEach((spot) => {
     const marker = L.marker(spot.coordinates, { icon: markerIcon(spot), title: spot.name, alt: spot.name }).addTo(map);
     marker.bindTooltip(spot.name, {
